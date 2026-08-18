@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Agenda de Contatos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main style="display: flex; justify-content: center; align-items: center; height: 100vh; grid-template-columns: 1fr;">
+        <section class="formulario" style="width: 100%; max-width: 400px;">
+            <h2>Acesso ao Sistema</h2>
+            <div class="campo">
+                <label for="usuario">E-mail</label>
+                <input type="text" id="email" placeholder="Digite seu E-mail">
+            </div>
+            <div class="campo">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" placeholder="Digite sua senha">
+            </div>
+            <div class="botoes-form">
+                <button onclick="fazerLogin()" class="btn-salvar" style="width: 100%;">Entrar</button>
+            </div>
+            <p id="mensagem-erro" style="color: red; font-size: 13px; text-align: center; margin-top: 10px;"></p>
+        </section>
+    </main>
+
+    <script>
+        async function fazerLogin() {
+            const email = document.getElementById('email').value.trim();
+            const senha = document.getElementById('senha').value.trim();
+            
+            if (!email || !senha) {
+                document.getElementById('mensagem-erro').innerText = "Preencha todos os campos.";
+                return;
+            }
+
+            try {
+                // Fetch API realizando a comunicação com o backend via POST
+                const resposta = await fetch('http://localhost/pw3/crud-contatos2/api/login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, senha })
+                });
+
+                const dados = await resposta.json();
+
+                if (dados.sucesso) {
+                    // Se o PHP aprovou, redireciona para a página principal (CRUD)
+                    window.location.href = 'index.html';
+                } else {
+                    document.getElementById('mensagem-erro').innerText = dados.mensagem;
+                }
+            } catch (erro) {
+                document.getElementById('mensagem-erro').innerText = "Erro ao conectar com o servidor.";
+            }
+        }
+    </script>
+</body>
+</html>
